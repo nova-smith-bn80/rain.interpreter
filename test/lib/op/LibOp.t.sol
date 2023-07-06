@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: CAL
-pragma solidity ^0.8.18;
+pragma solidity =0.8.18;
 
 import "forge-std/Test.sol";
 
@@ -9,8 +9,13 @@ import "sol.lib.memory/LibStackPointer.sol";
 import "sol.lib.memory/LibUint256Array.sol";
 import "rain.lib.hash/LibHashNoAlloc.sol";
 
+<<<<<<<< HEAD:test/lib/op/LibOp.t.sol
 import "src/lib/op/LibOp.sol";
 import "test/lib/op/LibOpSlow.sol";
+========
+import "src/lib/LibOp.sol";
+import "./LibOpSlow.sol";
+>>>>>>>> 430eee5c5936112da2bdffd65d846224e8332055:test/lib/LibOp.t.sol
 
 contract LibOpTest is Test {
     using LibUint256Array for uint256[];
