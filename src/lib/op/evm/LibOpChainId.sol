@@ -7,14 +7,16 @@ import "../../state/LibInterpreterState.sol";
 import "../../integrity/LibIntegrityCheck.sol";
 
 /// @title LibOpChainId
-/// @notice An opcode which pushes the current chain ID to the stack.
+/// Implementation of the EVM `CHAINID` opcode as a standard Rainlang opcode.
 library LibOpChainId {
     using LibStackPointer for Pointer;
     using LibIntegrityCheck for IntegrityCheckState;
-    using LibOp for Pointer;
 
-    /// No special integrity checks are required for this opcode. Simply updates
-    /// the stack pointer.
+    /// Chain ID is an EVM constant, so it's always safe to push.
+    /// There are no inputs, so no need to check the stack.
+    /// @param integrityCheckState The integrity check state.
+    /// @param stackTop The stack top.
+    /// @return The new stack top.
     function integrity(IntegrityCheckState memory integrityCheckState, Operand, Pointer stackTop)
         internal
         pure
@@ -23,7 +25,9 @@ library LibOpChainId {
         return integrityCheckState.push(stackTop);
     }
 
-    /// @notice Pushes the current chain ID to the stack.
+    /// Pushes the current chain ID onto the stack.
+    /// @param stackTop The stack top.
+    /// @return The new stack top.
     function run(InterpreterState memory, Operand, Pointer stackTop) internal view returns (Pointer) {
         return stackTop.unsafePush(block.chainid);
     }
