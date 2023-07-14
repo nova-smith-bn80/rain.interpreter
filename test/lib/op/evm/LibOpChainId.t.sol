@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: CAL
 pragma solidity =0.8.19;
 
-import "forge-std/Test.sol";
+import "test/util/abstract/RainterpreterExpressionDeployerDeploymentTest.sol";
+import "test/util/lib/etch/LibEtch.sol";
 
 import "rain.solmem/lib/LibPointer.sol";
 import "rain.solmem/lib/LibStackPointer.sol";
+import "rain.metadata/IMetaV1.sol";
 
 import "src/lib/state/LibInterpreterState.sol";
 import "src/lib/op/evm/LibOpChainId.sol";
@@ -16,7 +18,7 @@ import "src/concrete/RainterpreterExpressionDeployerNP.sol";
 
 /// @title LibOpChainIdTest
 /// @notice Test the runtime and integrity time logic of LibOpChainId.
-contract LibOpChainIdTest is Test {
+contract LibOpChainIdTest is RainterpreterExpressionDeployerDeploymentTest {
     using LibPointer for Pointer;
     using LibStackPointer for Pointer;
     using LibInterpreterState for InterpreterState;
@@ -43,7 +45,10 @@ contract LibOpChainIdTest is Test {
 
     /// Directly test the runtime logic of LibOpChainId. This tests that the
     /// opcode correctly pushes the chain ID onto the stack.
-    function testOpChainIDRun(InterpreterState memory state, Operand operand, uint256 pre, uint256 post) external {
+    function testOpChainIDRun(InterpreterState memory state, Operand operand, uint256 pre, uint256 post, uint64 chainId)
+        external
+    {
+        vm.chainId(chainId);
         // Build a stack with two zeros on it. The first zero will be overridden
         // by the opcode. The second zero will be used to check that the opcode
         // doesn't modify the stack beyond the first element.
@@ -60,36 +65,23 @@ contract LibOpChainIdTest is Test {
         // Run the opcode.
         Pointer stackTopAfter = LibOpChainId.run(state, operand, stackTop);
 
-        bytes32 stateFingerprintAfter = state.fingerprint();
-        assertEq(stateFingerprintBefore, stateFingerprintAfter);
+        // Check that the opcode didn't modify the state.
+        assertEq(state.fingerprint(), stateFingerprintBefore);
 
         // The chain ID should be on the stack without modifying any other data.
         assertEq(state.stackBottom.unsafeReadWord(), pre);
-        assertEq(stackTop.unsafeReadWord(), block.chainid);
+        assertEq(stackTop.unsafeReadWord(), chainId);
         assertEq(stackTopAfter.unsafeReadWord(), post);
     }
 
-    /// Test the eval of a chain ID opcode parsed from a string. This tests that
-    /// the opcode can be correctly parsed out of a rainlang string to be
-    /// evaluated.
-    function testOpChainIDEval() external {
-        RainterpreterNP interpreter = new RainterpreterNP();
-        RainterpreterStore store = new RainterpreterStore();
-        // magic number.
-        bytes memory meta = hex"ff0a89c674ee7874";
-        vm.etch(address(IERC1820_REGISTRY), hex"00");
-        vm.mockCall(address(IERC1820_REGISTRY), "", abi.encode(true));
-        RainterpreterExpressionDeployerNP deployer =
-        new RainterpreterExpressionDeployerNP(RainterpreterExpressionDeployerConstructionConfig(
-            address(interpreter),
-            address(store),
-            meta
-        ));
-        (bytes[] memory sources, uint256[] memory constants) = deployer.parse("_: chain-id();");
+    /// Test the eval of a chain ID opcode parsed from a string.
+    function testOpChainIDEval(uint64 chainId) external {
+        vm.chainId(chainId);
+        (bytes[] memory sources, uint256[] memory constants) = iDeployer.parse("_: chain-id();");
         uint8[] memory minOutputs = new uint8[](1);
         minOutputs[0] = 1;
         (IInterpreterV1 interpreterDeployer, IInterpreterStoreV1 storeDeployer, address expression) =
-            deployer.deployExpression(sources, constants, minOutputs);
+            iDeployer.deployExpression(sources, constants, minOutputs);
         (uint256[] memory stack, uint256[] memory kvs) = interpreterDeployer.eval(
             storeDeployer,
             StateNamespace.wrap(0),
@@ -97,7 +89,7 @@ contract LibOpChainIdTest is Test {
             LibContext.build(new uint256[][](0), new SignedContextV1[](0))
         );
         assertEq(stack.length, 1);
-        assertEq(stack[0], block.chainid);
+        assertEq(stack[0], chainId);
         assertEq(kvs.length, 0);
     }
 }
