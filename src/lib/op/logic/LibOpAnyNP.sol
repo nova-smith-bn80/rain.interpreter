@@ -13,12 +13,8 @@ library LibOpAnyNP {
     using LibPointer for Pointer;
 
     function integrity(IntegrityCheckStateNP memory state, Operand operand) internal pure returns (uint256, uint256) {
-        // There must be at least one input.
-        uint256 inputs = Operand.unwrap(operand) >> 0x10;
-        if (inputs == 0) {
-            revert UnsupportedInputs(state.opIndex, inputs);
-        }
-        return (inputs, 1);
+        LibIntegrityCheckNP.checkOpUnsupportedNonZeroOperandBody(state, operand);
+        return (LibIntegrityCheckNP.readOpNonZeroInputs(state, operand), 1);
     }
 
     /// ANY
@@ -42,9 +38,8 @@ library LibOpAnyNP {
     /// Gas intensive reference implementation of ANY for testing.
     function referenceFn(uint256[] memory inputs) internal pure returns (uint256 value) {
         for (uint256 i = 0; i < inputs.length; i++) {
-            uint256 item = inputs[i];
-            if (item != 0) {
-                value = item;
+            value = inputs[i];
+            if (value != 0) {
                 break;
             }
         }

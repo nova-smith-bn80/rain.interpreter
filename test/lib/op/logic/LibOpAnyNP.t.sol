@@ -24,6 +24,15 @@ contract LibOpAnyNPTest is OpTest {
         (calcOutputs);
     }
 
+    /// Directly test the integrity logic of LibOpAnyNP. This tests the unhappy
+    /// path where the operand body is non zero.
+    function testOpAnyNPIntegrityUnhappyNonZeroBody(IntegrityCheckStateNP memory state, uint8 inputs, uint16 badOp)
+        external
+    {
+        vm.assume(inputs != 0);
+        checkUnsupportedNonZeroOperandBody(state, inputs, badOp);
+    }
+
     /// Directly test the runtime logic of LibOpAnyNP.
     function testOpAnyNPRun(InterpreterStateNP memory state, uint256 seed, uint256[] memory inputs) external {
         vm.assume(inputs.length != 0);
