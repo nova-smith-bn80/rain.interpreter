@@ -7,11 +7,7 @@ import "../../integrity/LibIntegrityCheckNP.sol";
 /// @title LibOpIsZeroNP
 /// @notice Opcode to return 1 if the top item on the stack is zero, else 0.
 library LibOpIsZeroNP {
-    function integrity(IntegrityCheckStateNP memory state, Operand operand) internal pure returns (uint256, uint256) {
-        // Operand body must be zero.
-        if (uint16(Operand.unwrap(operand)) != 0) {
-            revert UnsupportedOperand(state.opIndex, operand);
-        }
+    function integrity(IntegrityCheckStateNP memory, Operand) internal pure returns (uint256, uint256) {
         return (1, 1);
     }
 
