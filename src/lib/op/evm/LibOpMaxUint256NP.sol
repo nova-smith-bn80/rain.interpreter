@@ -8,7 +8,10 @@ import "../../integrity/LibIntegrityCheckNP.sol";
 /// Exposes `type(uint256).max` as a Rainlang opcode.
 library LibOpMaxUint256NP {
     function integrity(IntegrityCheckStateNP memory state, Operand operand) internal pure returns (uint256, uint256) {
-        LibIntegrityCheckNP.checkOpUnsupportedNonZeroOperandBody(state, operand);
+        // Operand body must be zero.
+        if (uint16(Operand.unwrap(operand)) != 0) {
+            revert UnsupportedOperand(state.opIndex, operand);
+        }
         return (0, 1);
     }
 
