@@ -34,7 +34,7 @@ library LibOpDecimal18PowUNP {
         return stackTop;
     }
 
-    /// Gas intensive reference implementation of multiplication for testing.
+    /// Gas intensive reference implementation of powu for testing.
     function referenceFn(InterpreterStateNP memory, Operand, uint256[] memory inputs)
         internal
         pure
