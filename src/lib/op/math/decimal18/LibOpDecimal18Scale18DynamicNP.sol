@@ -18,7 +18,7 @@ library LibOpDecimal18Scale18DynamicNP {
         return (2, 1);
     }
 
-    /// decimal18-scale18-dynamic
+    /// decimal18-scale-18-dynamic
     /// 18 decimal fixed point scaling from runtime value.
     function run(InterpreterStateNP memory, Operand operand, Pointer stackTop) internal pure returns (Pointer) {
         uint256 a;
