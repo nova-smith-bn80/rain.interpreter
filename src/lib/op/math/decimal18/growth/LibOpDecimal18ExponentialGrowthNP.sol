@@ -8,8 +8,8 @@ import {InterpreterStateNP} from "../../../../state/LibInterpreterStateNP.sol";
 import {IntegrityCheckStateNP} from "../../../../integrity/LibIntegrityCheckNP.sol";
 
 /// @title LibOpDecimal18ExponentialGrowthNP
-/// @notice Exponential growth is a(1 + r)^t where a is the initial value, r is
-/// the growth rate, and t is time.
+/// @notice Exponential growth is base(1 + rate)^t where base is the initial
+/// value, rate is the growth rate, and t is time.
 library LibOpDecimal18ExponentialGrowthNP {
     function integrity(IntegrityCheckStateNP memory, Operand) internal pure returns (uint256, uint256) {
         // There must be three inputs and one output.
@@ -18,24 +18,24 @@ library LibOpDecimal18ExponentialGrowthNP {
 
     /// decimal18-exponential-growth
     function run(InterpreterStateNP memory, Operand, Pointer stackTop) internal pure returns (Pointer) {
-        uint256 a;
-        uint256 r;
+        uint256 base;
+        uint256 rate;
         uint256 t;
         assembly ("memory-safe") {
-            a := mload(stackTop)
-            r := mload(add(stackTop, 0x20))
+            base := mload(stackTop)
+            rate := mload(add(stackTop, 0x20))
             stackTop := add(stackTop, 0x40)
             t := mload(stackTop)
         }
-        a = UD60x18.unwrap(mul(UD60x18.wrap(a), pow(UD60x18.wrap(1e18 + r), UD60x18.wrap(t))));
+        base = UD60x18.unwrap(mul(UD60x18.wrap(base), pow(UD60x18.wrap(1e18 + rate), UD60x18.wrap(t))));
 
         assembly ("memory-safe") {
-            mstore(stackTop, a)
+            mstore(stackTop, base)
         }
         return stackTop;
     }
 
-    /// Gas intensive reference implementation of avg for testing.
+    /// Gas intensive reference implementation for testing.
     function referenceFn(InterpreterStateNP memory, Operand, uint256[] memory inputs)
         internal
         pure
